@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard{% endblock %}
+{% block encabezado %}Panel de Control{% endblock %}
+{% block contenido %}
+<div class="dashboard-cards">
+    <a class="card" href="{% url 'productos' %}">
+        <div class="card-info"><h3>Total Productos</h3><p>{{ total_productos }}</p></div>
+        <i class="fas fa-boxes card-icon"></i>
+    </a>
+    <a class="card warning" href="{% url 'productos' %}?filtro=bajo_stock">
+        <div class="card-info"><h3>Bajo Stock Mínimo</h3><p>{{ bajo_stock }}</p></div>
+        <i class="fas fa-exclamation-triangle card-icon"></i>
+    </a>
+    <a class="card alert" href="{% url 'productos' %}?filtro=vencimiento">
+        <div class="card-info"><h3>Próximos a Vencer</h3><p>{{ por_vencer }}</p></div>
+        <i class="fas fa-calendar-times card-icon"></i>
+    </a>
+    <div class="card">
+        <div class="card-info"><h3>Órdenes Pendientes</h3><p>{{ ordenes_pendientes }}</p></div>
+        <i class="fas fa-file-invoice card-icon"></i>
+    </div>
+</div>
+
+{% if alertas %}
+<div class="table-container section-gap">
+    <div class="table-header"><h3>Alertas activas</h3><a class="btn btn-outline" href="{% url 'alertas' %}">Ver todas</a></div>
+    <table>
+        <thead><tr><th>Tipo</th><th>Producto</th><th>Detalle</th></tr></thead>
+        <tbody>
+        {% for a in alertas %}
+        <tr>
+            <td>{% if a.tipo == 'BAJO_STOCK' %}<span class="badge badge-danger">Bajo stock</span>{% else %}<span class="badge badge-warning">Vencimiento</span>{% endif %}</td>
+            <td>{{ a.producto.nombre }}</td><td>{{ a.detalle }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if perm.inventario_ver %}
+<div class="table-container section-gap">
+    <div class="table-header">
+        <h3>Últimos Movimientos de Inventario</h3>
+        {% if perm.inventario_operar %}<a class="btn btn-primary" href="{% url 'entrada_crear' %}"><i class="fas fa-plus"></i> Nuevo Movimiento</a>{% endif %}
+    </div>
+    <table>
+        <thead><tr><th>ID</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Fecha</th><th>Usuario</th></tr></thead>
+        <tbody>
+        {% for m in movimientos %}
+        <tr>
+            <td>#{{ m.id }}</td>
+            <td>{{ m.lote.producto.nombre }} <small class="muted">(Lote {{ m.lote.numero_lote }})</small></td>
+            <td>{% include "inventario/_badge_tipo.html" %}</td>
+            <td><strong>{{ m.cantidad|stringformat:"+d" }}</strong></td>
+            <td>{{ m.fecha|date:"d-m-Y H:i" }}</td>
+            <td>{{ m.usuario.nombre_completo }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="muted center">Aún no hay movimientos registrados.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

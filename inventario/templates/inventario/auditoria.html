@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+{% block encabezado %}Auditoría del Sistema{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="tabs">
+        <a class="{% if vista == 'movimientos' %}active{% endif %}" href="?vista=movimientos">Movimientos de inventario</a>
+        <a class="{% if vista == 'actividad' %}active{% endif %}" href="?vista=actividad">Actividad en el sistema</a>
+        <a class="{% if vista == 'accesos' %}active{% endif %}" href="?vista=accesos">Accesos (login / logout)</a>
+    </div>
+
+    <form method="get" class="filters section-gap">
+        <input type="hidden" name="vista" value="{{ vista }}">
+        <select name="usuario" class="input">
+            <option value="">Todos los usuarios</option>
+            {% for u in usuarios %}<option value="{{ u.pk }}" {% if usuario_sel == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.nombre_completo }} ({{ u.nombre_rol }})</option>{% endfor %}
+        </select>
+        <select name="tipo" class="input">
+            <option value="">{% if vista == 'movimientos' %}Todos los tipos{% else %}Todas las acciones{% endif %}</option>
+            {% for valor, nombre in opciones_tipo %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select>
+        <label>Desde <input type="date" name="desde" class="input" value="{{ desde }}"></label>
+        <label>Hasta <input type="date" name="hasta" class="input" value="{{ hasta }}"></label>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Filtrar</button>
+        <a class="btn btn-outline" href="?vista={{ vista }}">Limpiar</a>
+    </form>
+
+    <table>
+        {% if vista == 'movimientos' %}
+        <thead><tr><th>ID</th><th>Fecha</th><th>Hora</th><th>Usuario</th><th>Tipo</th><th>Producto</th><th>Lote</th><th>Cantidad</th><th>Stock lote tras mov.</th><th>Observación</th></tr></thead>
+        <tbody>
+        {% for m in pagina %}
+        <tr class="{% if m.anulado %}inactive{% endif %}">
+            <td>#{{ m.id }}</td><td>{{ m.fecha|date:"d-m-Y" }}</td><td>{{ m.fecha|date:"H:i:s" }}</td>
+            <td><strong>{{ m.usuario.nombre_completo }}</strong> <small class="muted">({{ m.usuario.nombre_rol }})</small></td>
+            <td>{% include "inventario/_badge_tipo.html" %}</td>
+            <td>{{ m.lote.producto.nombre }}</td><td>{{ m.lote.numero_lote }}</td>
+            <td><strong>{{ m.cantidad|stringformat:"+d" }}</strong></td>
+            <td>{{ m.stock_lote_resultante|default_if_none:"—" }}</td>
+            <td>{{ m.observacion|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="10" class="muted center">Sin registros.</td></tr>
+        {% endfor %}
+        </tbody>
+        {% else %}
+        <thead><tr><th>Fecha</th><th>Hora</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr></thead>
+        <tbody>
+        {% for r in pagina %}
+        <tr>
+            <td>{{ r.fecha|date:"d-m-Y" }}</td><td>{{ r.fecha|date:"H:i:s" }}</td>
+            <td>{% if r.usuario %}<strong>{{ r.usuario.nombre_completo }}</strong> <small class="muted">({{ r.usuario.nombre_rol }})</small>{% else %}<span class="muted">—</span>{% endif %}</td>
+            <td><span class="badge {% if r.accion == 'LOGIN_FALLIDO' or r.accion == 'ELIMINAR' %}badge-danger{% elif r.accion == 'LOGIN' or r.accion == 'CREAR' %}badge-success{% else %}badge-info{% endif %}">{{ r.accion }}</span></td>
+            <td>{{ r.entidad }} {% if r.entidad_id %}<small class="muted">#{{ r.entidad_id }}</small>{% endif %}</td>
+            <td>{{ r.detalle|default:"—" }}</td><td>{{ r.ip|default:"—" }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="7" class="muted center">Sin registros.</td></tr>
+        {% endfor %}
+        </tbody>
+        {% endif %}
+    </table>
+    {% include "inventario/_paginacion.html" %}
+</div>
+{% endblock %}

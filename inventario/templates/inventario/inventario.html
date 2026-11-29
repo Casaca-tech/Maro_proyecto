@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block titulo %}Movimientos y Lotes{% endblock %}
+{% block encabezado %}Control de Inventario y Lotes{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Lotes (RF02, RF04)</h3>
+        <div class="action-buttons">
+            <a class="btn btn-outline" href="?{% if not mostrar_todos %}todos=1{% endif %}">{% if mostrar_todos %}Ocultar lotes agotados{% else %}Ver lotes agotados{% endif %}</a>
+            {% if perm.inventario_operar %}
+            <a class="btn btn-primary" href="{% url 'entrada_crear' %}">Registrar Entrada</a>
+            <a class="btn btn-danger" href="{% url 'salida_crear' %}">Registrar Salida</a>
+            <a class="btn btn-warning" href="{% url 'ajuste_crear' %}">Ajuste</a>
+            {% endif %}
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Lote</th><th>Producto</th><th>Ingreso</th><th>Vencimiento</th><th>Cantidad Disponible</th><th>Estado</th></tr></thead>
+        <tbody>
+        {% for l in lotes %}
+        <tr>
+            <td>{{ l.numero_lote }}</td><td>{{ l.producto.nombre }}</td>
+            <td>{{ l.fecha_ingreso|date:"d-m-Y" }}</td>
+            <td>{{ l.fecha_vencimiento|date:"d-m-Y"|default:"—" }}</td>
+            <td>{{ l.cantidad_actual }}</td>
+            <td>
+                {% if l.estado == 'vencido' %}<span class="badge badge-danger">Vencido</span>
+                {% elif l.estado == 'proximo' %}<span class="badge badge-warning">Próximo a vencer ({{ l.dias_para_vencer }} d)</span>
+                {% elif l.estado == 'vigente' %}<span class="badge badge-success">Vigente</span>
+                {% else %}<span class="badge badge-secondary">Sin vencimiento</span>{% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="muted center">No hay lotes con stock.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="table-container section-gap">
+    <div class="table-header"><h3>Últimos 30 movimientos (RF08)</h3></div>
+    <table>
+        <thead><tr><th>ID</th><th>Fecha y hora</th><th>Producto / Lote</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th><th>Observación</th>{% if perm.inventario_operar %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for m in movimientos %}
+        <tr class="{% if m.anulado %}inactive{% endif %}">
+            <td>#{{ m.id }}</td><td>{{ m.fecha|date:"d-m-Y H:i:s" }}</td>
+            <td>{{ m.lote.producto.nombre }} <small class="muted">(Lote {{ m.lote.numero_lote }})</small></td>
+            <td>{% include "inventario/_badge_tipo.html" %}</td>
+            <td><strong>{{ m.cantidad|stringformat:"+d" }}</strong></td>
+            <td>{{ m.usuario.nombre_completo }}</td><td>{{ m.observacion|default:"—" }}</td>
+            {% if perm.inventario_operar %}
+            <td>
+                {% if not m.anulado and m.tipo != 'ANULACION' %}
+                <button type="button" class="icon-btn danger" title="Anular movimiento"
+                        data-modal-open="modal-anular" data-action="{% url 'movimiento_anular' m.pk %}" data-nombre="#{{ m.id }}">
+                    <i class="fas fa-ban"></i></button>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="muted center">Sin movimientos.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if perm.inventario_operar %}
+<div class="modal-overlay" id="modal-anular">
+    <div class="modal">
+        <div class="modal-header"><h3>Anular movimiento</h3><button type="button" class="icon-btn" data-modal-close>&times;</button></div>
+        <form method="post" action="">
+            {% csrf_token %}
+            <p class="muted">Movimiento: <strong class="js-nombre"></strong>. Se registrará un movimiento contrario; el original no se borra.</p>
+            <div class="form-group"><label>Motivo</label><input type="text" name="motivo" class="input" maxlength="200" required></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancelar</button>
+                <button type="submit" class="btn btn-danger">Anular</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

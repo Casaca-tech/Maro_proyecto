@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Sistema de Inventario{% endblock %} - Clínica Dental Maró</title>
+    <link rel="shortcut icon" href="{% static 'images/logo.png' %}" type="image/x-icon">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block estilos %}{% endblock %}
+</head>
+<body>
+
+    <!-- MENÚ LATERAL (cada opción aparece solo si el rol tiene permiso) -->
+    <aside class="sidebar">
+        {% with n=request.resolver_match.url_name %}
+        <ul class="menu">
+            <li><a href="{% url 'dashboard' %}" class="{% if n == 'dashboard' %}active{% endif %}"><i class="fas fa-home"></i> Dashboard</a></li>
+            {% if perm.productos_ver %}
+            <li><a href="{% url 'productos' %}" class="{% if 'producto' in n %}active{% endif %}"><i class="fas fa-box"></i> Productos</a></li>
+            <li><a href="{% url 'categorias' %}" class="{% if 'categoria' in n %}active{% endif %}"><i class="fas fa-tags"></i> Categorías</a></li>
+            {% endif %}
+            {% if perm.inventario_ver %}
+            <li><a href="{% url 'inventario' %}" class="{% if n == 'inventario' or n == 'entrada_crear' or n == 'salida_crear' or n == 'ajuste_crear' %}active{% endif %}"><i class="fas fa-warehouse"></i> Movimientos / Lotes</a></li>
+            {% endif %}
+            {% if perm.alertas_ver %}
+            <li><a href="{% url 'alertas' %}" class="{% if 'alerta' in n %}active{% endif %}"><i class="fas fa-bell"></i> Alertas
+                {% if alertas_activas %}<span class="count">{{ alertas_activas }}</span>{% endif %}</a></li>
+            {% endif %}
+            {% if perm.ordenes_ver %}
+            <li><a href="{% url 'ordenes' %}" class="{% if 'orden' in n %}active{% endif %}"><i class="fas fa-shopping-cart"></i> Órdenes de Compra</a></li>
+            {% endif %}
+            {% if perm.reportes_ver %}
+            <li><a href="{% url 'reportes' %}" class="{% if n == 'reportes' %}active{% endif %}"><i class="fas fa-chart-bar"></i> Reportes</a></li>
+            {% endif %}
+            {% if perm.usuarios_ver %}
+            <li><a href="{% url 'usuarios' %}" class="{% if 'usuario' in n %}active{% endif %}"><i class="fas fa-users"></i> Usuarios</a></li>
+            {% endif %}
+            {% if perm.auditoria_ver %}
+            <li><a href="{% url 'auditoria' %}" class="{% if n == 'auditoria' %}active{% endif %}"><i class="fas fa-user-shield"></i> Auditoría</a></li>
+            {% endif %}
+        </ul>
+        {% endwith %}
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="header">
+            <div class="header-left">
+                <img src="{% static 'images/logo.png' %}" alt="Clínica Dental Maró" class="header-logo">
+                <h1>{% block encabezado %}Panel de Control{% endblock %}</h1>
+            </div>
+            <div class="user-info">
+                <span>Bienvenido, <strong>{{ request.user.nombre_completo }}</strong></span>
+                <span class="role">{{ request.user.nombre_rol }}</span>
+                <form action="{% url 'logout' %}" method="post" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="icon-btn danger" title="Cerrar sesión"><i class="fas fa-sign-out-alt"></i></button>
+                </form>
+            </div>
+        </header>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" data-autohide>{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block contenido %}{% endblock %}
+    </main>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block script %}{% endblock %}
+</body>
+</html>

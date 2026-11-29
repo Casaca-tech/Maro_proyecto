@@ -1,0 +1,6 @@
+[
+  {"model": "inventario.rol", "pk": 1, "fields": {"nombre": "Administrador"}},
+  {"model": "inventario.rol", "pk": 2, "fields": {"nombre": "Encargado de Bodega"}},
+  {"model": "inventario.rol", "pk": 3, "fields": {"nombre": "Comprador"}},
+  {"model": "inventario.rol", "pk": 4, "fields": {"nombre": "Auditor"}}
+]

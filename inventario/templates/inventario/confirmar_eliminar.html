@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Confirmar eliminación{% endblock %}
+{% block encabezado %}Confirmar eliminación{% endblock %}
+{% block contenido %}
+<div class="table-container form-card">
+    <p>¿Está seguro de que desea eliminar <strong>{{ texto }}</strong>? Esta acción no se puede deshacer.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <a href="{% url volver_url %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

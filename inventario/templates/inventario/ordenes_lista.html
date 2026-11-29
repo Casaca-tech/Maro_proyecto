@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Órdenes de compra{% endblock %}
+{% block encabezado %}Órdenes de Compra{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Órdenes de Compra (RF07)</h3>
+        <div class="action-buttons">
+            <form method="get" class="filters">
+                <select name="estado" class="input" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    {% for valor, nombre in estados %}<option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                </select>
+            </form>
+            {% if perm.ordenes_editar %}<a class="btn btn-success" href="{% url 'orden_crear' %}"><i class="fas fa-plus"></i> Nueva Orden</a>{% endif %}
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>N° Orden</th><th>Proveedor</th><th>Fecha Emisión</th><th>Ítems</th><th>Estado</th><th>Creada por</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for o in pagina %}
+        <tr>
+            <td>{{ o.codigo }}</td><td>{{ o.proveedor|default:"—" }}</td><td>{{ o.fecha_emision|date:"d-m-Y" }}</td><td>{{ o.items }}</td>
+            <td>{% include "inventario/_badge_orden.html" %}</td>
+            <td>{{ o.usuario.nombre_completo }}</td>
+            <td class="acciones">
+                <a class="icon-btn" href="{% url 'orden_detalle' o.pk %}" title="Ver"><i class="fas fa-eye"></i></a>
+                {% if perm.ordenes_editar and o.estado == 'PENDIENTE' %}
+                <a class="icon-btn warning" href="{% url 'orden_editar' o.pk %}" title="Editar"><i class="fas fa-edit"></i></a>
+                <a class="icon-btn danger" href="{% url 'orden_eliminar' o.pk %}" title="Eliminar"><i class="fas fa-trash"></i></a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="muted center">No hay órdenes de compra.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "inventario/_paginacion.html" %}
+</div>
+{% endblock %}

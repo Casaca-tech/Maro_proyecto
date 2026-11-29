@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso denegado{% endblock %}
+{% block encabezado %}Acceso denegado{% endblock %}
+{% block contenido %}
+<div class="table-container empty-state">
+    <i class="fas fa-lock"></i>
+    <h2>403 - No tiene permiso para ver esta página</h2>
+    <p>Su rol (<strong>{{ request.user.nombre_rol }}</strong>) no tiene acceso a esta función.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard' %}">Volver al inicio</a>
+</div>
+{% endblock %}

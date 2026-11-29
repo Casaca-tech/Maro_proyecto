@@ -1,0 +1,7 @@
+[
+  {"model": "inventario.categoria", "pk": 1, "fields": {"nombre": "Insumos"}},
+  {"model": "inventario.categoria", "pk": 2, "fields": {"nombre": "Restauración"}},
+  {"model": "inventario.categoria", "pk": 3, "fields": {"nombre": "Anestesia"}},
+  {"model": "inventario.categoria", "pk": 4, "fields": {"nombre": "Instrumental"}},
+  {"model": "inventario.categoria", "pk": 5, "fields": {"nombre": "Higiene y bioseguridad"}}
+]

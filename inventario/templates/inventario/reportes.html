@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+{% block encabezado %}Reportes del Sistema{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Generación de reportes (RF09)</h3>
+        <div class="action-buttons no-print">
+            <button type="button" class="btn btn-outline" onclick="window.print()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+            <a class="btn btn-success" href="?tipo={{ tipo }}&formato=csv{% if desde %}&desde={{ desde|date:'Y-m-d' }}{% endif %}{% if hasta %}&hasta={{ hasta|date:'Y-m-d' }}{% endif %}"><i class="fas fa-file-csv"></i> Exportar CSV (Excel)</a>
+        </div>
+    </div>
+
+    <form method="get" class="filters no-print section-gap">
+        <select name="tipo" class="input" onchange="this.form.submit()">
+            {% for clave, nombre in disponibles.items %}<option value="{{ clave }}" {% if tipo == clave %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+        </select>
+        {% if tipo == 'movimientos' %}
+        <label>Desde <input type="date" name="desde" class="input" value="{{ desde|date:'Y-m-d' }}"></label>
+        <label>Hasta <input type="date" name="hasta" class="input" value="{{ hasta|date:'Y-m-d' }}"></label>
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        {% endif %}
+    </form>
+
+    <h3>{{ titulo }}</h3>
+    <p class="muted">Generado el {{ generado|date:"d-m-Y H:i" }} por {{ request.user.nombre_completo }} · {{ filas|length }} registros</p>
+    <table>
+        <thead><tr>{% for c in cabeceras %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for fila in filas %}
+        <tr>{% for celda in fila %}<td>{{ celda }}</td>{% endfor %}</tr>
+        {% empty %}
+        <tr><td colspan="{{ cabeceras|length }}" class="muted center">Sin datos para mostrar.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

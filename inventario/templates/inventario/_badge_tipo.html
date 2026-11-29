@@ -1,0 +1,4 @@
+{% if m.tipo == 'ENTRADA' %}<span class="badge badge-success">Entrada</span>
+{% elif m.tipo == 'SALIDA' %}<span class="badge badge-danger">Salida</span>
+{% elif m.tipo == 'AJUSTE' %}<span class="badge badge-info">Ajuste</span>
+{% else %}<span class="badge badge-secondary">Anulación</span>{% endif %}{% if m.anulado %} <span class="badge badge-secondary">anulado</span>{% endif %}

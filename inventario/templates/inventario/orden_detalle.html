@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}{{ orden.codigo }}{% endblock %}
+{% block encabezado %}Orden de compra {{ orden.codigo }}{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>{{ orden.codigo }} {% with o=orden %}{% include "inventario/_badge_orden.html" %}{% endwith %}</h3>
+        <div class="action-buttons">
+            <button type="button" class="btn btn-outline" onclick="window.print()"><i class="fas fa-print"></i> Imprimir / PDF</button>
+            {% if perm.ordenes_editar and orden.estado == 'PENDIENTE' %}
+            <a class="btn btn-warning" href="{% url 'orden_editar' orden.pk %}">Editar</a>
+            <form method="post" action="{% url 'orden_estado' orden.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="estado" value="RECIBIDA"><button class="btn btn-success" type="submit">Marcar recibida</button></form>
+            <form method="post" action="{% url 'orden_estado' orden.pk %}" class="inline-form" onsubmit="return confirm('¿Cancelar la orden?');">{% csrf_token %}<input type="hidden" name="estado" value="CANCELADA"><button class="btn btn-danger" type="submit">Cancelar orden</button></form>
+            {% endif %}
+        </div>
+    </div>
+    <div class="grid-2 detail-grid">
+        <p><strong>Proveedor:</strong> {{ orden.proveedor|default:"—" }}</p>
+        <p><strong>Fecha de emisión:</strong> {{ orden.fecha_emision|date:"d-m-Y" }}</p>
+        <p><strong>Creada por:</strong> {{ orden.usuario.nombre_completo }}</p>
+        <p><strong>Observación:</strong> {{ orden.observacion|default:"—" }}</p>
+    </div>
+    <table>
+        <thead><tr><th>Producto</th><th>Categoría</th><th>Cantidad solicitada</th></tr></thead>
+        <tbody>
+        {% for d in detalles %}
+        <tr><td>{{ d.producto.nombre }}</td><td>{{ d.producto.categoria.nombre }}</td><td>{{ d.cantidad_solicitada }} {{ d.producto.unidad_medida }}</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p><a href="{% url 'ordenes' %}">← Volver a órdenes</a></p>
+</div>
+{% endblock %}

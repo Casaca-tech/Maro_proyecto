@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block encabezado %}Gestión de Usuarios y Roles{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Usuarios (RNF01){% if not perm.usuarios_editar %} <small class="muted">— solo lectura</small>{% endif %}</h3>
+        {% if perm.usuarios_editar %}<a class="btn btn-primary" href="{% url 'usuario_crear' %}"><i class="fas fa-user-plus"></i> Nuevo Usuario</a>{% endif %}
+    </div>
+    <table>
+        <thead><tr><th>Nombre</th><th>Usuario</th><th>Correo</th><th>Rol</th><th>Último acceso</th><th>Estado</th>{% if perm.usuarios_editar %}<th>Acciones</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for u in usuarios %}
+        <tr class="{% if not u.is_active %}inactive{% endif %}">
+            <td>{{ u.nombre_completo }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.nombre_rol }}</td>
+            <td>{{ u.last_login|date:"d-m-Y H:i"|default:"Nunca" }}</td>
+            <td>{% if u.is_active %}<span class="badge badge-success">Activo</span>{% else %}<span class="badge badge-secondary">Inactivo</span>{% endif %}</td>
+            {% if perm.usuarios_editar %}
+            <td class="acciones">
+                <a class="icon-btn warning" href="{% url 'usuario_editar' u.pk %}" title="Editar"><i class="fas fa-edit"></i></a>
+                {% if u.pk != request.user.pk %}
+                <form method="post" action="{% url 'usuario_toggle' u.pk %}" class="inline-form">{% csrf_token %}
+                    <button class="icon-btn" type="submit" title="{% if u.is_active %}Desactivar{% else %}Activar{% endif %}"><i class="fas {% if u.is_active %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i></button></form>
+                <a class="icon-btn danger" href="{% url 'usuario_eliminar' u.pk %}" title="Eliminar"><i class="fas fa-trash"></i></a>
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

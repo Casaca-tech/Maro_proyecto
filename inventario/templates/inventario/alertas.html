@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block encabezado %}Centro de Alertas{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Alertas de bajo stock y vencimiento (RF05, RF06)</h3>
+        <div class="action-buttons">
+            <form method="get" class="filters">
+                <select name="estado" class="input" onchange="this.form.submit()">
+                    <option value="TODAS" {% if estado == 'TODAS' %}selected{% endif %}>Todos los estados</option>
+                    {% for valor, nombre in estados %}<option value="{{ valor }}" {% if estado == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                </select>
+                <select name="tipo" class="input" onchange="this.form.submit()">
+                    <option value="">Todos los tipos</option>
+                    {% for valor, nombre in tipos %}<option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ nombre }}</option>{% endfor %}
+                </select>
+            </form>
+            {% if perm.alertas_configurar %}<a class="btn btn-outline" href="{% url 'alertas_config' %}"><i class="fas fa-cog"></i> Configurar ({{ dias }} días)</a>{% endif %}
+        </div>
+    </div>
+    <table>
+        <thead><tr><th>Tipo</th><th>Producto</th><th>Detalle</th><th>Generada</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for a in pagina %}
+        <tr class="{% if a.estado != 'ACTIVA' %}inactive{% endif %}">
+            <td>{% if a.tipo == 'BAJO_STOCK' %}<span class="badge badge-danger">Bajo stock</span>{% else %}<span class="badge badge-warning">Vencimiento</span>{% endif %}</td>
+            <td>{{ a.producto.nombre }}</td>
+            <td>{{ a.detalle }}</td>
+            <td>{{ a.fecha_generacion|date:"d-m-Y H:i" }}</td>
+            <td>{{ a.get_estado_display }}</td>
+            <td class="acciones">
+                {% if perm.alertas_gestionar %}
+                    {% if a.estado == 'ACTIVA' %}
+                    <form method="post" action="{% url 'alerta_accion' a.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="accion" value="atender"><button class="btn btn-sm btn-success" type="submit">Atendida</button></form>
+                    <form method="post" action="{% url 'alerta_accion' a.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="accion" value="descartar"><button class="btn btn-sm btn-outline" type="submit">Descartar</button></form>
+                    {% elif a.estado == 'ATENDIDA' or a.estado == 'DESCARTADA' %}
+                    <form method="post" action="{% url 'alerta_accion' a.pk %}" class="inline-form">{% csrf_token %}<input type="hidden" name="accion" value="reabrir"><button class="btn btn-sm btn-outline" type="submit">Reabrir</button></form>
+                    {% endif %}
+                {% endif %}
+                {% if perm.ordenes_editar and a.tipo == 'BAJO_STOCK' and a.estado == 'ACTIVA' %}
+                    <a class="btn btn-sm btn-primary" href="{% url 'alerta_orden' a.pk %}">Generar orden</a>
+                {% endif %}
+                {% if perm.alertas_configurar %}
+                    <form method="post" action="{% url 'alerta_eliminar' a.pk %}" class="inline-form" onsubmit="return confirm('¿Eliminar esta alerta?');">{% csrf_token %}<button class="icon-btn danger" type="submit" title="Eliminar"><i class="fas fa-trash"></i></button></form>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="muted center">No hay alertas con estos filtros. ¡Todo en orden!</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% include "inventario/_paginacion.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Categorías{% endblock %}
+{% block encabezado %}Categorías de Productos{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Categorías</h3>
+        {% if perm.categorias_editar %}
+        <form method="post" class="filters">
+            {% csrf_token %}
+            <input type="text" name="nombre" class="input" placeholder="Nueva categoría..." maxlength="80" required>
+            <button type="submit" class="btn btn-success"><i class="fas fa-plus"></i> Agregar</button>
+        </form>
+        {% endif %}
+    </div>
+    {% for e in form.nombre.errors %}<div class="alert alert-error">{{ e }}</div>{% endfor %}
+    <table>
+        <thead><tr><th>Nombre</th><th>Productos</th>{% if perm.categorias_editar %}<th>Acciones</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for c in categorias %}
+        <tr>
+            <td>{{ c.nombre }}</td><td>{{ c.total }}</td>
+            {% if perm.categorias_editar %}
+            <td class="acciones">
+                <a class="icon-btn warning" href="{% url 'categoria_editar' c.pk %}" title="Editar"><i class="fas fa-edit"></i></a>
+                <a class="icon-btn danger" href="{% url 'categoria_eliminar' c.pk %}" title="Eliminar"><i class="fas fa-trash"></i></a>
+            </td>
+            {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="muted center">No hay categorías.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

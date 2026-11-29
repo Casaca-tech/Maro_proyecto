@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block titulo %}Productos{% endblock %}
+{% block encabezado %}Gestión de Productos{% endblock %}
+{% block contenido %}
+<div class="table-container">
+    <div class="table-header">
+        <h3>Productos (RF01)</h3>
+        <div class="action-buttons">
+            <form method="get" class="filters">
+                <input type="text" name="q" value="{{ q }}" class="input" placeholder="Buscar producto...">
+                <select name="categoria" class="input" onchange="this.form.submit()">
+                    <option value="">Todas las categorías</option>
+                    {% for c in categorias %}<option value="{{ c.id }}" {% if categoria_sel == c.id|stringformat:"s" %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+                </select>
+                <select name="filtro" class="input" onchange="this.form.submit()">
+                    <option value="" {% if not filtro %}selected{% endif %}>Activos</option>
+                    <option value="bajo_stock" {% if filtro == 'bajo_stock' %}selected{% endif %}>Bajo stock</option>
+                    <option value="vencimiento" {% if filtro == 'vencimiento' %}selected{% endif %}>Próximos a vencer</option>
+                    <option value="inactivos" {% if filtro == 'inactivos' %}selected{% endif %}>Inactivos</option>
+                    <option value="todos" {% if filtro == 'todos' %}selected{% endif %}>Todos</option>
+                </select>
+                <button type="submit" class="btn btn-outline"><i class="fas fa-search"></i></button>
+            </form>
+            {% if perm.productos_editar %}<a class="btn btn-success" href="{% url 'producto_crear' %}"><i class="fas fa-plus"></i> Registrar Producto</a>{% endif %}
+        </div>
+    </div>
+
+    <table>
+        <thead><tr><th>Nombre</th><th>Categoría</th><th>Unidad</th><th>Stock Actual</th><th>Stock Mínimo</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for p in productos %}
+        <tr class="{% if not p.activo %}inactive{% endif %}">
+            <td>{{ p.nombre }}</td>
+            <td>{{ p.categoria.nombre }}</td>
+            <td>{{ p.unidad_medida|default:"—" }}</td>
+            <td><strong>{{ p.stock }}</strong>
+                {% if p.activo and p.stock < p.stock_minimo %}<span class="badge badge-danger">Bajo mínimo</span>{% endif %}</td>
+            <td>{{ p.stock_minimo }}</td>
+            <td>{% if p.activo %}<span class="badge badge-success">Activo</span>{% else %}<span class="badge badge-secondary">Inactivo</span>{% endif %}</td>
+            <td class="acciones">
+                {% if perm.inventario_operar and p.activo %}
+                <button type="button" class="btn btn-sm btn-success" title="Agregar stock"
+                        data-modal-open="modal-agregar" data-action="{% url 'producto_agregar_stock' p.pk %}" data-nombre="{{ p.nombre }}">
+                    <i class="fas fa-plus"></i></button>
+                <button type="button" class="btn btn-sm btn-danger" title="Quitar stock"
+                        data-modal-open="modal-quitar" data-action="{% url 'producto_quitar_stock' p.pk %}"
+                        data-nombre="{{ p.nombre }}" data-producto-id="{{ p.pk }}">
+                    <i class="fas fa-minus"></i></button>
+                {% endif %}
+                {% if perm.productos_editar %}
+                <a class="icon-btn warning" href="{% url 'producto_editar' p.pk %}" title="Editar"><i class="fas fa-edit"></i></a>
+                <form method="post" action="{% url 'producto_toggle' p.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="icon-btn" title="{% if p.activo %}Desactivar{% else %}Activar{% endif %}">
+                        <i class="fas {% if p.activo %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i></button>
+                </form>
+                <a class="icon-btn danger" href="{% url 'producto_eliminar' p.pk %}" title="Eliminar"><i class="fas fa-trash"></i></a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="muted center">No hay productos que coincidan con el filtro.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if perm.inventario_operar %}
+<!-- MODAL: AGREGAR STOCK -->
+<div class="modal-overlay" id="modal-agregar">
+    <div class="modal">
+        <div class="modal-header"><h3>Agregar stock</h3><button type="button" class="icon-btn" data-modal-close>&times;</button></div>
+        <form method="post" action="">
+            {% csrf_token %}
+            <p class="muted">Producto: <strong class="js-nombre"></strong></p>
+            <div class="form-group"><label>N° de lote</label><input type="text" name="numero_lote" class="input" maxlength="50" required></div>
+            <div class="form-group"><label>Fecha de vencimiento (opcional)</label><input type="date" name="fecha_vencimiento" class="input"></div>
+            <div class="form-group"><label>Cantidad</label><input type="number" name="cantidad" class="input" min="1" required></div>
+            <div class="form-group"><label>Observación</label><input type="text" name="observacion" class="input" placeholder="Ej: compra OC-0003"></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancelar</button>
+                <button type="submit" class="btn btn-success">Agregar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: QUITAR STOCK -->
+<div class="modal-overlay" id="modal-quitar">
+    <div class="modal">
+        <div class="modal-header"><h3>Quitar stock</h3><button type="button" class="icon-btn" data-modal-close>&times;</button></div>
+        <form method="post" action="">
+            {% csrf_token %}
+            <p class="muted">Producto: <strong class="js-nombre"></strong></p>
+            <div class="form-group">
+                <label>Lote (primero los que vencen antes)</label>
+                <select name="lote" class="input" data-filtra-por-producto required>
+                    {% for l in lotes %}
+                    <option value="{{ l.pk }}" data-producto="{{ l.producto_id }}">
+                        Lote {{ l.numero_lote }} · disp. {{ l.cantidad_actual }} · vence {% if l.fecha_vencimiento %}{{ l.fecha_vencimiento|date:"d-m-Y" }}{% else %}s/f{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                <small class="error js-sin-lotes" style="display:none">Este producto no tiene lotes con stock disponible.</small>
+            </div>
+            <div class="form-group"><label>Cantidad</label><input type="number" name="cantidad" class="input" min="1" required></div>
+            <div class="form-group"><label>Observación</label><input type="text" name="observacion" class="input" placeholder="Ej: uso en tratamiento / merma"></div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" data-modal-close>Cancelar</button>
+                <button type="submit" class="btn btn-danger">Quitar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

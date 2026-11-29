@@ -1,0 +1,21 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Acceso{% endblock %} - Clínica Dental Maró</title>
+    <link rel="shortcut icon" href="{% static 'images/logo.png' %}" type="image/x-icon">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-body">
+    <div class="auth-card">
+        <img src="{% static 'images/logo.png' %}" alt="Clínica Dental Maró" class="auth-logo">
+        <h2>{% block encabezado %}Acceso{% endblock %}</h2>
+        {% if messages %}
+            {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+        {% endif %}
+        {% block contenido %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,3 @@
+[
+  {"model": "inventario.configuracion", "pk": 1, "fields": {"dias_alerta_vencimiento": 30}}
+]

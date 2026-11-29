@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}{% if orden %}Editar {{ orden.codigo }}{% else %}Nueva orden{% endif %}{% endblock %}
+{% block encabezado %}{% if orden %}Editar orden {{ orden.codigo }}{% else %}Nueva Orden de Compra{% endif %}{% endblock %}
+{% block contenido %}
+<div class="table-container form-card wide">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+        <div class="grid-2">
+            <div class="form-group"><label for="{{ form.proveedor.id_for_label }}">Proveedor</label>{{ form.proveedor }}{% for e in form.proveedor.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+            <div class="form-group"><label for="{{ form.fecha_emision.id_for_label }}">Fecha de emisión</label>{{ form.fecha_emision }}{% for e in form.fecha_emision.errors %}<small class="error">{{ e }}</small>{% endfor %}</div>
+            <div class="form-group"><label for="{{ form.estado.id_for_label }}">Estado</label>{{ form.estado }}</div>
+            <div class="form-group"><label for="{{ form.observacion.id_for_label }}">Observación</label>{{ form.observacion }}</div>
+        </div>
+
+        <h3 class="section-title">Productos a solicitar</h3>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}<div class="alert alert-error">{{ formset.non_form_errors }}</div>{% endif %}
+
+        <table class="detalle-tabla">
+            <thead><tr><th>Producto</th><th style="width:160px">Cantidad</th><th style="width:60px"></th></tr></thead>
+            <tbody id="filas-detalle" data-prefix="{{ formset.prefix }}">
+                {% for f in formset %}
+                <tr class="fila-detalle">
+                    <td>{% for h in f.hidden_fields %}{{ h }}{% endfor %}{{ f.producto }}{% for e in f.producto.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+                    <td>{{ f.cantidad_solicitada }}{% for e in f.cantidad_solicitada.errors %}<small class="error">{{ e }}</small>{% endfor %}</td>
+                    <td><span class="d-none">{{ f.DELETE }}</span>
+                        <button type="button" class="icon-btn danger quitar-fila" title="Quitar"><i class="fas fa-times"></i></button></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-outline" id="agregar-fila"><i class="fas fa-plus"></i> Agregar producto</button>
+
+        <template id="fila-vacia">
+            <tr class="fila-detalle">
+                <td>{% for h in formset.empty_form.hidden_fields %}{{ h }}{% endfor %}{{ formset.empty_form.producto }}</td>
+                <td>{{ formset.empty_form.cantidad_solicitada }}</td>
+                <td><span class="d-none">{{ formset.empty_form.DELETE }}</span>
+                    <button type="button" class="icon-btn danger quitar-fila" title="Quitar"><i class="fas fa-times"></i></button></td>
+            </tr>
+        </template>
+
+        <div class="form-actions">
+            <a href="{% if orden %}{% url 'orden_detalle' orden.pk %}{% else %}{% url 'ordenes' %}{% endif %}" class="btn btn-outline">Cancelar</a>
+            <button type="submit" class="btn btn-success">Guardar orden</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
