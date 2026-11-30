@@ -4,7 +4,7 @@
 {% block contenido %}
 <div class="table-container">
     <div class="table-header">
-        <h3>Lotes (RF02, RF04)</h3>
+        <h3>Lotes</h3>
         <div class="action-buttons">
             <a class="btn btn-outline" href="?{% if not mostrar_todos %}todos=1{% endif %}">{% if mostrar_todos %}Ocultar lotes agotados{% else %}Ver lotes agotados{% endif %}</a>
             {% if perm.inventario_operar %}
@@ -38,7 +38,7 @@
 </div>
 
 <div class="table-container section-gap">
-    <div class="table-header"><h3>Últimos 30 movimientos (RF08)</h3></div>
+    <div class="table-header"><h3>Últimos 30 movimientos</h3></div>
     <table>
         <thead><tr><th>ID</th><th>Fecha y hora</th><th>Producto / Lote</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th><th>Observación</th>{% if perm.inventario_operar %}<th></th>{% endif %}</tr></thead>
         <tbody>

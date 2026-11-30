@@ -4,7 +4,7 @@
 {% block contenido %}
 <div class="table-container">
     <div class="table-header">
-        <h3>Generación de reportes (RF09)</h3>
+        <h3>Generación de reportes</h3>
         <div class="action-buttons no-print">
             <button type="button" class="btn btn-outline" onclick="window.print()"><i class="fas fa-print"></i> Imprimir / PDF</button>
             <a class="btn btn-success" href="?tipo={{ tipo }}&formato=csv{% if desde %}&desde={{ desde|date:'Y-m-d' }}{% endif %}{% if hasta %}&hasta={{ hasta|date:'Y-m-d' }}{% endif %}"><i class="fas fa-file-csv"></i> Exportar CSV (Excel)</a>

@@ -4,7 +4,7 @@
 {% block contenido %}
 <div class="table-container">
     <div class="table-header">
-        <h3>Usuarios (RNF01){% if not perm.usuarios_editar %} <small class="muted">— solo lectura</small>{% endif %}</h3>
+        <h3>Usuarios{% if not perm.usuarios_editar %} <small class="muted">— solo lectura</small>{% endif %}</h3>
         {% if perm.usuarios_editar %}<a class="btn btn-primary" href="{% url 'usuario_crear' %}"><i class="fas fa-user-plus"></i> Nuevo Usuario</a>{% endif %}
     </div>
     <table>
